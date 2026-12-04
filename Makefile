@@ -2,7 +2,7 @@ BUILD_CMD = go build
 BUILD_SRC = ./cmd/ableton-patcher
 BUILD_DIR = ./bin
 
-all: darwin-arm64 darwin-amd64 windows-amd64
+all: darwin-arm64 darwin-amd64 windows-amd64 linux-amd64
 
 darwin-arm64:
 	@echo "Building for macOS ARM64"
@@ -21,3 +21,9 @@ windows-amd64:
 	GOOS=windows \
 	GOARCH=amd64 \
 	${BUILD_CMD} -o=${BUILD_DIR}/ableton-patcher-windows-amd64.exe ${BUILD_SRC}
+
+linux-amd64:
+	@echo "Building for Linux AMD64"
+	GOOS=linux \
+	GOARCH=amd64 \
+	${BUILD_CMD} -o=${BUILD_DIR}/ableton-patcher-linux-amd64 ${BUILD_SRC}

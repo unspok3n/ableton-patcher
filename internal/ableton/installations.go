@@ -12,6 +12,7 @@ import (
 const (
 	defaultInstallDirWindows = "C:\\ProgramData\\Ableton"
 	defaultInstallDirDarwin  = "/Applications"
+	defaultInstallDirLinux   = ".local/share"
 )
 
 type Installation struct {
@@ -72,6 +73,27 @@ func FindInstallations() ([]Installation, error) {
 
 				if _, err := os.Stat(binPath); err == nil {
 					installations = append(installations, Installation{binPath, instName})
+				}
+
+				return fastwalk.SkipDir
+			}
+			return nil
+		})
+	case "linux":
+		homeDir, err := os.UserHomeDir()
+		if err != nil {
+			return installations, err
+		}
+		err = fastwalk.Walk(fwConfig, filepath.Join(homeDir, defaultInstallDirLinux), func(path string, info fs.DirEntry, err error) error {
+			if err != nil {
+				return nil
+			}
+			entryName := info.Name()
+			if info.IsDir() && strings.Contains(entryName, "ableton-live") {
+				binPath := filepath.Join(path, "/push3_opt/push3/Live")
+
+				if _, err := os.Stat(binPath); err == nil {
+					installations = append(installations, Installation{binPath, entryName})
 				}
 
 				return fastwalk.SkipDir
